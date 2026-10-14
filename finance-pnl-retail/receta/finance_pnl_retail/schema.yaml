@@ -1,0 +1,91 @@
+# === HEADER ===
+name: "Finance P&L Retail"
+version: "1.0"
+description: "Retail multinacional sintético: ventas diarias por país, línea y canal, y libro mayor mensual (P&L) con Real, Presupuesto y Forecast. Para demos de finanzas en Power BI."
+
+# Las tablas se declaran aquí para que forge valide sus relaciones y escriba los parquet.
+# Sus VALORES los construye hooks/post_generate.py: un esquema declarativo no expresa costes
+# fijos frente a variables, presupuestos hechos sobre el año anterior ni un P&L que cuadre con
+# las ventas. Las filas de abajo son solo semilla y el hook las reemplaza.
+
+# === DIMENSIONS ===
+dimensions:
+  DimUnidadNegocio:
+    description: "País (unidad de negocio) y región"
+    row_count: 10
+    columns:
+      - {name: UnidadNegocioID, type: int, primary_key: true, auto_increment: true}
+      - {name: País, type: string, values: ["Estados Unidos"]}
+      - {name: Región, type: string, values: ["Norteamérica"]}
+      - {name: Código país, type: string, values: ["US"]}
+
+  DimLineaProducto:
+    description: "Línea de producto"
+    row_count: 5
+    columns:
+      - {name: LineaID, type: int, primary_key: true, auto_increment: true}
+      - {name: Línea, type: string, values: ["Electrónica"]}
+      - {name: Precio medio, type: float, range: [20.0, 200.0]}
+
+  DimCuenta:
+    description: "Plan de cuentas del P&L, con los subtotales"
+    row_count: 22
+    columns:
+      - {name: CuentaID, type: int, primary_key: true, auto_increment: true}
+      - {name: Cuenta, type: string, values: ["Ventas brutas"]}
+      - {name: Orden cuenta, type: int, range: [10, 220]}
+      - {name: Tipo cuenta, type: string, values: ["movimiento", "subtotal"]}
+      - {name: Grupo, type: string, values: ["Ingresos"]}
+      - {name: Naturaleza, type: string, values: ["variable"]}
+
+  DimEscenario:
+    description: "Real, Presupuesto, Forecast"
+    row_count: 3
+    columns:
+      - {name: EscenarioID, type: int, primary_key: true, auto_increment: true}
+      - {name: Escenario, type: string, values: ["Real", "Presupuesto", "Forecast"]}
+
+  DimFecha:
+    description: "Calendario diario en español"
+    row_count: 10
+    columns:
+      - {name: Fecha, type: date, primary_key: true, range: ["2023-01-01", "2026-12-31"]}
+      - {name: Año, type: int, range: [2023, 2026]}
+      - {name: Trimestre, type: string, values: ["T1"]}
+      - {name: Mes número, type: int, range: [1, 12]}
+      - {name: Mes, type: string, values: ["ene"]}
+      - {name: Año mes, type: string, values: ["2023-01"]}
+      - {name: Inicio de mes, type: date, range: ["2023-01-01", "2026-12-01"]}
+      - {name: Es mes cerrado, type: bool, values: [true, false]}
+
+# === FACTS ===
+facts:
+  FactVentas:
+    description: "Ventas diarias por país, línea y canal"
+    row_count: "from_config"
+    columns:
+      - {name: Fecha, type: date, foreign_key: "DimFecha.Fecha"}
+      - {name: UnidadNegocioID, type: int, foreign_key: "DimUnidadNegocio.UnidadNegocioID"}
+      - {name: LineaID, type: int, foreign_key: "DimLineaProducto.LineaID"}
+      - {name: Canal, type: string, values: ["Tienda", "Online"]}
+      - {name: Unidades, type: int, range: [1, 100]}
+      - {name: Venta bruta, type: float, range: [1.0, 1000.0]}
+      - {name: Devoluciones, type: float, range: [0.0, 10.0]}
+      - {name: Descuento, type: float, range: [0.0, 10.0]}
+      - {name: Venta neta, type: float, range: [1.0, 1000.0]}
+      - {name: Coste, type: float, range: [1.0, 1000.0]}
+
+  FactMayor:
+    description: "Libro mayor mensual del P&L, con signo (ingresos +, gastos −), por escenario"
+    row_count: "from_config"
+    columns:
+      - {name: Fecha, type: date, foreign_key: "DimFecha.Fecha"}
+      - {name: CuentaID, type: int, foreign_key: "DimCuenta.CuentaID"}
+      - {name: UnidadNegocioID, type: int, foreign_key: "DimUnidadNegocio.UnidadNegocioID"}
+      - {name: LineaID, type: int, foreign_key: "DimLineaProducto.LineaID"}
+      - {name: EscenarioID, type: int, foreign_key: "DimEscenario.EscenarioID"}
+      - {name: Importe, type: float, range: [-1000.0, 1000.0]}
+
+# === CALENDAR ===
+calendar:
+  auto_generate: false

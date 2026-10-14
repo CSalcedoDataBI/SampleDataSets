@@ -1,0 +1,32 @@
+# ========================================
+# FORGE DataKit — Finance P&L Retail
+# ========================================
+# Los valores los construye hooks/post_generate.py con su propia semilla (2026): el resultado no
+# depende del orden en que forge consume su generador. Las filas de [scale] solo siembran la forma.
+
+[general]
+start_date = "2023-01-01"
+end_date = "2026-12-31"
+seed = 2026
+language = "es"
+
+[scale]
+target_transactions = 10
+DimUnidadNegocio = 10
+DimLineaProducto = 5
+DimCuenta = 22
+DimEscenario = 3
+DimFecha = 10
+
+[temporal]
+seasonality = false
+
+[data_quality]
+missing_data_pct = 0.0
+orphan_fk_pct = 0.0
+duplicate_row_pct = 0.0
+
+[output]
+formats = ["parquet"]
+output_path = "./output"
+compress = true
