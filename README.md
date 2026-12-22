@@ -16,6 +16,8 @@ Three tiny teaching scenarios, each isolating one DAX behaviour a realistic mode
 
 Used as the refreshable source for the executable `lab/` scenarios of a DAX reference library. See [`dax-lab/README.md`](dax-lab/README.md).
 
+**Did this help you?** Tell me what worked and what did not: [open an issue](https://github.com/CSalcedoDataBI/SampleDataSets/issues/new/choose). Spanish is welcome too.
+
 ## License
 
 MIT © 2026 Cristóbal Salcedo ([CSalcedoDataBI](https://github.com/CSalcedoDataBI)).
